@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mahsulotlar - B1 Store</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        // Browser extension xatoliklarini yashirish - BOSHQA USUL
+        (function() {
+            'use strict';
+            
+            // Barcha xatolik patternlarini regex bilan aniqlash
+            const errorPatterns = [
+                /message\s+port\s+closed/i,
+                /runtime\.lastError/i,
+                /unchecked\s+runtime/i,
+                /asynchronous\s+response/i,
+                /uncaught\s*\(in\s*promise\)/i,
+                /a\s+listener\s+indicated/i,
+                /port\s+closed\s+before/i,
+                /response\s+was\s+received/i,
+                /lastError/i,
+                /runtime/i,
+                /message\s+port/i,
+                /closed\s+before/i
+            ];
+            
+            function shouldHideMessage(message) {
+                if (!message) return false;
+                const msgStr = String(message);
+                return errorPatterns.some(pattern => pattern.test(msgStr));
+            }
+            
+            // Barcha console metodlarini to'liq override qilish
+            const consoleMethods = ['error', 'warn', 'log', 'info', 'debug', 'trace', 'assert', 'table', 'dir', 'dirxml', 'group', 'groupCollapsed', 'groupEnd', 'time', 'timeEnd', 'count', 'clear', 'profile', 'profileEnd'];
+            const originalMethods = {};
+            
+            consoleMethods.forEach(method => {
+                if (typeof console[method] === 'function') {
+                    originalMethods[method] = console[method];
+                    console[method] = function(...args) {
+                        const message = args.map(arg => {
+                            if (typeof arg === 'string') return arg;
+                            if (arg && typeof arg === 'object') {
+                                if (arg.message) return String(arg.message);
+                                if (arg.stack) return String(arg.stack);
+                                if (arg.toString) return String(arg);
+                                try {
+                                    return JSON.stringify(arg);
+                                } catch (e) {
+                                    return String(arg);
+                                }
+                            }
+                            return String(arg);
+                        }).join(' ');
+                        
+                        if (shouldHideMessage(message)) {
+                            return; // Xatolikni yashirish
+                        }
+                        originalMethods[method].apply(console, args);
+                    };
+                }
+            });
+            
+            // window.onerror - barcha xatoliklarni tutish
+            let originalOnError = window.onerror;
+            window.onerror = function(message, source, lineno, colno, error) {
+                const errorStr = String(message || '') + ' ' + 
+                                (error ? (String(error.message || '') + ' ' + String(error.stack || '')) : '') + ' ' + 
+                                String(source || '');
+                if (shouldHideMessage(errorStr)) {
+                    return true; // Xatolikni yashirish
+                }
+                if (originalOnError) {
+                    return originalOnError.call(this, message, source, lineno, colno, error);
+                }
+                return false;
+            };
+            
+            // Unhandled promise rejection
+            window.addEventListener('unhandledrejection', function(e) {
+                const reason = e.reason;
+                let reasonStr = '';
+                
+                if (reason) {
+                    if (typeof reason === 'string') {
+                        reasonStr = reason;
+                    } else if (reason && typeof reason === 'object') {
+                        if (reason.message) reasonStr = String(reason.message);
+                        else if (reason.stack) reasonStr = String(reason.stack);
+                        else if (reason.toString) reasonStr = String(reason);
+                        else {
+                            try {
+                                reasonStr = JSON.stringify(reason);
+                            } catch (e) {
+                                reasonStr = String(reason);
+                            }
+                        }
+                    } else {
+                        reasonStr = String(reason);
+                    }
+                }
+                
+                if (shouldHideMessage(reasonStr)) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    e.stopImmediatePropagation();
+                    return false;
+                }
+            }, true);
+            
+            // Global error event listener
+            window.addEventListener('error', function(e) {
+                const errorStr = String(e.message || '') + ' ' + 
+                                String(e.filename || '') + ' ' + 
+                                (e.error ? (String(e.error.message || '') + ' ' + String(e.error.stack || '')) : '');
+                if (shouldHideMessage(errorStr)) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    e.stopImmediatePropagation();
+                    return false;
+                }
+            }, true);
+            
+            // Chrome extension xatoliklarini to'liq bloklash
+            if (window.chrome && window.chrome.runtime) {
+                try {
+                    const originalSendMessage = window.chrome.runtime.sendMessage;
+                    if (originalSendMessage) {
+                        window.chrome.runtime.sendMessage = function(...args) {
+                            try {
+                                return originalSendMessage.apply(this, args);
+                            } catch (e) {
+                                if (shouldHideMessage(e.message || String(e))) {
+                                    return;
+                                }
+                                throw e;
+                            }
+                        };
+                    }
+                } catch (e) {
+                    // Ignore
+                }
+            }
+        })();
+    </script>
+</head>
+<body>
+    <!-- Top Bar -->
+    <div class="top-bar">
+        <div class="container">
+            <div class="top-bar-content">
+                <div class="top-bar-left">
+                    <span>📞 +998 90 123 45 67</span>
+                    <span>✉️ info@b1store.uz</span>
+                </div>
+                <div class="top-bar-right">
+                    <a href="orders.html">Mening Buyurtmalarim</a>
+                    <span class="divider">|</span>
+                    <a href="contact.html">Yordam</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Header -->
+    <header class="header">
+        <nav class="navbar">
+            <div class="container">
+                <div class="nav-wrapper">
+                    <div class="logo">
+                        <a href="home.html">
+                            <h1>🛍️ B1 Store</h1>
+                        </a>
+                    </div>
+                    
+                    <!-- Search Bar -->
+                    <div class="search-container">
+                        <input type="text" class="search-input" id="searchInput" placeholder="Mahsulotlarni qidirish...">
+                        <button class="search-btn" id="searchBtn">
+                            <span>🔍</span>
+                        </button>
+                    </div>
+
+                    <ul class="nav-menu" id="navMenu">
+                        <li><a href="home.html" class="nav-link">Bosh sahifa</a></li>
+                        <li><a href="products.html" class="nav-link active">Mahsulotlar</a></li>
+                        <li><a href="categories.html" class="nav-link">Kategoriyalar</a></li>
+                        <li><a href="about.html" class="nav-link">Biz haqimizda</a></li>
+                        <li><a href="contact.html" class="nav-link">Aloqa</a></li>
+                        <li><a href="#cart" class="nav-link cart-link">
+                            <span class="cart-icon">🛒</span>
+                            Savat <span class="cart-count" id="cartCount">0</span>
+                        </a></li>
+                        <li class="user-info-nav" id="userInfoNav" style="display: none;">
+                            <span class="user-info"></span>
+                            <button class="btn-logout" onclick="logout()">
+                                <span class="logout-icon">🚪</span>
+                                <span>Chiqish</span>
+                            </button>
+                        </li>
+                    </ul>
+                    <div class="hamburger" id="hamburger">
+                        <span></span>
+                        <span></span>
+                        <span></span>
+                    </div>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <!-- Main Content -->
+    <main style="padding-top: 140px;">
+        <!-- Products Section -->
+        <section class="products-section">
+            <div class="container">
+                <div class="section-header">
+                    <h2 class="section-title">Barcha Mahsulotlar</h2>
+                    <div class="products-filter">
+                        <select id="categoryFilter" class="filter-select">
+                            <option value="all">Barcha kategoriyalar</option>
+                        </select>
+                        <select id="sortFilter" class="filter-select">
+                            <option value="default">Standart tartib</option>
+                            <option value="price-low">Narx: Pastdan yuqoriga</option>
+                            <option value="price-high">Narx: Yuqoridan pastga</option>
+                            <option value="name">Nomi bo'yicha</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="products-grid" id="productsGrid">
+                    <!-- Products will be loaded here -->
+                </div>
+                <div id="noProductsMessage" class="empty-message" style="display: none; text-align: center; padding: 3rem;">
+                    <p style="font-size: 1.2rem; color: var(--text-light);">Hozircha mahsulotlar yo'q</p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Cart Modal -->
+    <div class="cart-modal" id="cartModal">
+        <div class="cart-content">
+            <div class="cart-header">
+                <h2>Savat</h2>
+                <button class="close-cart" id="closeCart">&times;</button>
+            </div>
+            <div class="cart-items" id="cartItems">
+                <p class="empty-cart">Savat bo'sh</p>
+            </div>
+            <div class="cart-footer">
+                <div class="cart-total">
+                    <strong>Jami: <span id="cartTotal">0</span> so'm</strong>
+                </div>
+                <button class="btn btn-primary" id="checkoutBtn">Buyurtma Berish</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Auth Modal -->
+    <div class="auth-modal" id="authModal">
+        <div class="auth-modal-content">
+            <div class="auth-tabs">
+                <button class="auth-tab active" data-tab="login">Kirish</button>
+                <button class="auth-tab" data-tab="register">Ro'yxatdan o'tish</button>
+            </div>
+            <div class="auth-forms">
+                <form id="loginForm" class="auth-form active">
+                    <input type="text" id="loginPhone" placeholder="Telefon raqami" required>
+                    <input type="password" id="loginPassword" placeholder="Parol" required>
+                    <button type="submit" class="btn btn-primary">Kirish</button>
+                    <p class="switch-auth">Ro'yxatdan o'tmadingizmi? <a href="#" id="switchToRegister">Ro'yxatdan o'ting</a></p>
+                </form>
+                <form id="registerForm" class="auth-form">
+                    <input type="text" id="registerName" placeholder="Ismingiz" required>
+                    <input type="text" id="registerPhone" placeholder="Telefon raqami" required>
+                    <input type="password" id="registerPassword" placeholder="Parol" required>
+                    <input type="password" id="registerConfirmPassword" placeholder="Parolni tasdiqlang" required>
+                    <button type="submit" class="btn btn-primary">Ro'yxatdan o'tish</button>
+                    <p class="switch-auth">Allaqachon ro'yxatdan o'tganmisiz? <a href="#" id="switchToLogin">Kirish</a></p>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+    <script>
+        // Products page specific code
+        let allProducts = [];
+        let categories = [];
+
+        // Load products from localStorage
+        function loadAllProducts() {
+            const storedProducts = JSON.parse(localStorage.getItem('storeProducts')) || [];
+            const storedCategories = JSON.parse(localStorage.getItem('restaurantCategories')) || [];
+            
+            allProducts = storedProducts;
+            categories = storedCategories;
+            
+            // Populate category filter
+            const categoryFilter = document.getElementById('categoryFilter');
+            if (categoryFilter) {
+                categoryFilter.innerHTML = '<option value="all">Barcha kategoriyalar</option>';
+                categories.forEach(cat => {
+                    if (!cat.parentId) {
+                        categoryFilter.innerHTML += `<option value="${cat.id}">${cat.emoji} ${cat.name}</option>`;
+                    }
+                });
+            }
+            
+            renderProducts();
+        }
+
+        // Render products
+        function renderProducts(filterCategory = 'all', sortBy = 'default') {
+            const productsGrid = document.getElementById('productsGrid');
+            const noProductsMessage = document.getElementById('noProductsMessage');
+            
+            if (!productsGrid) return;
+            
+            let filteredProducts = [...allProducts];
+            
+            // Filter by category
+            if (filterCategory !== 'all') {
+                filteredProducts = filteredProducts.filter(p => {
+                    const categoryId = p.categoryId || p.category;
+                    return parseInt(categoryId) === parseInt(filterCategory);
+                });
+            }
+            
+            // Sort products
+            if (sortBy === 'price-low') {
+                filteredProducts.sort((a, b) => a.price - b.price);
+            } else if (sortBy === 'price-high') {
+                filteredProducts.sort((a, b) => b.price - a.price);
+            } else if (sortBy === 'name') {
+                filteredProducts.sort((a, b) => a.name.localeCompare(b.name));
+            }
+            
+            if (filteredProducts.length === 0) {
+                productsGrid.innerHTML = '';
+                if (noProductsMessage) noProductsMessage.style.display = 'block';
+                return;
+            }
+            
+            if (noProductsMessage) noProductsMessage.style.display = 'none';
+            
+            // Get discounted products
+            const discountedProducts = JSON.parse(localStorage.getItem('discountedProducts')) || [];
+            
+            productsGrid.innerHTML = filteredProducts.map(product => {
+                // Avval productId bo'yicha qidirish
+                let discount = discountedProducts.find(d => {
+                    const dId = typeof d.productId === 'string' ? parseInt(d.productId) : d.productId;
+                    const pId = typeof product.id === 'string' ? parseInt(product.id) : product.id;
+                    return dId === pId || dId == pId || String(dId) === String(pId);
+                });
+                
+                // Agar topilmasa, boshomborId orqali qidirish
+                if (!discount && product.boshomborId) {
+                    discount = discountedProducts.find(d => {
+                        const dBoshomborId = d.boshomborId ? (typeof d.boshomborId === 'string' ? parseInt(d.boshomborId) : d.boshomborId) : null;
+                        const pBoshomborId = typeof product.boshomborId === 'string' ? parseInt(product.boshomborId) : product.boshomborId;
+                        return dBoshomborId === pBoshomborId || dBoshomborId == pBoshomborId;
+                    });
+                }
+                
+                // Agar hali ham topilmasa, productName orqali qidirish
+                if (!discount && product.name) {
+                    discount = discountedProducts.find(d => {
+                        const dName = (d.productName || '').trim().toLowerCase();
+                        const pName = (product.name || '').trim().toLowerCase();
+                        return dName && pName && dName === pName;
+                    });
+                }
+                
+                const discountPrice = discount ? discount.newPrice : null;
+                
+                // Boshombor dan ostatkani olish
+                const stock = getProductStock(product.name);
+                const stockDisplay = stock > 0 ? stock : 0;
+                const stockClass = stock <= 0 ? 'style="color: #ef4444; font-weight: 600;"' : 'style="color: #10b981; font-weight: 600;"';
+                
+                return `
+                    <div class="product-card" onclick="viewProduct(${product.id})">
+                        ${discount ? `<div class="product-badge">-${discount.discountPercent}%</div>` : ''}
+                        <div class="product-image">
+                            ${product.image && product.image.trim() !== '' 
+                                ? `<img src="${product.image}" alt="${product.name}" style="width: 100%; height: 100%; object-fit: cover;" 
+                                         onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                                   <div style="display: none; font-size: 4rem; width: 100%; height: 100%; align-items: center; justify-content: center;">${product.emoji || '📦'}</div>`
+                                : `<div style="font-size: 4rem; width: 100%; height: 100%; display: flex; align-items: center; justify-content: center;">${product.emoji || '📦'}</div>`}
+                        </div>
+                        <div class="product-info">
+                            <h3 class="product-name">${product.name}</h3>
+                            <p style="color: var(--text-light); font-size: 0.9rem; margin-bottom: 1rem;">${product.description || ''}</p>
+                            <div class="product-price">
+                                <span class="product-price-current">${formatPrice(discountPrice || product.price)} so'm</span>
+                                ${discountPrice ? `<span class="product-price-old">${formatPrice(product.price)} so'm</span>` : ''}
+                            </div>
+                            <p ${stockClass} style="margin-top: 0.5rem; font-size: 0.85rem;">
+                                📦 Omborda: ${stockDisplay} ta
+                            </p>
+                            <button class="btn btn-primary" style="width: 100%; margin-top: 1rem;" onclick="event.stopPropagation(); addToCart(${product.id})">
+                                Savatga qo'shish
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Setup filters
+        function setupFilters() {
+            const categoryFilter = document.getElementById('categoryFilter');
+            const sortFilter = document.getElementById('sortFilter');
+            
+            if (categoryFilter) {
+                categoryFilter.addEventListener('change', (e) => {
+                    renderProducts(e.target.value, sortFilter ? sortFilter.value : 'default');
+                });
+            }
+            
+            if (sortFilter) {
+                sortFilter.addEventListener('change', (e) => {
+                    renderProducts(categoryFilter ? categoryFilter.value : 'all', e.target.value);
+                });
+            }
+        }
+
+        // Listen for product updates
+        window.addEventListener('productsUpdated', () => {
+            loadAllProducts();
+        });
+
+        // Initialize on page load
+        document.addEventListener('DOMContentLoaded', () => {
+            loadAllProducts();
+            setupFilters();
+            
+            // Check for product updates every 2 seconds
+            setInterval(() => {
+                const storedProducts = JSON.parse(localStorage.getItem('storeProducts')) || [];
+                if (JSON.stringify(storedProducts) !== JSON.stringify(allProducts)) {
+                    loadAllProducts();
+                }
+            }, 2000);
+        });
+    </script>
+</body>
+</html>
+

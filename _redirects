@@ -1,0 +1,22 @@
+# Root sahifa index.html ga yo'naltirish
+/    /index.html    200
+
+# Home sahifasi uchun
+/home    /home.html    200
+/home.html    /home.html    200
+
+# Boshqa sahifalar uchun
+/products    /products.html    200
+/categories    /categories.html    200
+/admin    /admin.html    200
+/boshombor    /boshombor.html    200
+/about    /about.html    200
+/contact    /contact.html    200
+/orders    /orders.html    200
+/menu    /menu.html    200
+
+
+
+
+
+

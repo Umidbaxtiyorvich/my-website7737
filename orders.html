@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mening Zakazlarim - B1 Restaurant</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <nav class="navbar">
+            <div class="container">
+                <div class="nav-wrapper">
+                    <div class="logo">
+                        <h1>🍽️ B1 Restaurant</h1>
+                    </div>
+                    <ul class="nav-menu" id="navMenu">
+                        <li><a href="home.html" class="nav-link">Bosh sahifa</a></li>
+                        <li><a href="menu.html" class="nav-link">Menyu</a></li>
+                        <li><a href="about.html" class="nav-link">Biz haqimizda</a></li>
+                        <li><a href="contact.html" class="nav-link">Aloqa</a></li>
+                        <li><a href="orders.html" class="nav-link active">Mening Zakazlarim</a></li>
+                        <li><a href="#cart" class="nav-link cart-link">
+                            Savat <span class="cart-count" id="cartCount">0</span>
+                        </a></li>
+                        <li class="user-info-nav" id="userInfoNav" style="display: none;">
+                            <span class="user-info"></span>
+                            <button class="btn-logout" onclick="logout()">
+                                <span class="logout-icon">🚪</span>
+                                <span>Chiqish</span>
+                            </button>
+                        </li>
+                    </ul>
+                    <div class="hamburger" id="hamburger">
+                        <span></span>
+                        <span></span>
+                        <span></span>
+                    </div>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <!-- My Orders Section -->
+    <section id="orders" class="orders-section" style="padding-top: 120px;">
+        <div class="container">
+            <h2 class="section-title">Mening Zakazlarim</h2>
+            <div class="orders-list-container" id="myOrdersList">
+                <p class="empty-message">Sizda hozircha zakazlar yo'q</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Auth Modal -->
+    <div class="auth-modal" id="authModal">
+        <div class="auth-modal-content">
+            <div class="auth-tabs">
+                <button class="auth-tab active" data-tab="login">Kirish</button>
+                <button class="auth-tab" data-tab="register">Ro'yxatdan o'tish</button>
+            </div>
+            <div class="auth-forms">
+                <form id="loginForm" class="auth-form active">
+                    <input type="text" id="loginPhone" placeholder="Telefon raqami" required>
+                    <input type="password" id="loginPassword" placeholder="Parol" required>
+                    <button type="submit" class="btn btn-primary">Kirish</button>
+                    <p class="switch-auth">Ro'yxatdan o'tmadingizmi? <a href="#" id="switchToRegister">Ro'yxatdan o'ting</a></p>
+                </form>
+                <form id="registerForm" class="auth-form">
+                    <input type="text" id="registerName" placeholder="Ismingiz" required>
+                    <input type="text" id="registerPhone" placeholder="Telefon raqami" required>
+                    <input type="password" id="registerPassword" placeholder="Parol" required>
+                    <input type="password" id="registerConfirmPassword" placeholder="Parolni tasdiqlang" required>
+                    <button type="submit" class="btn btn-primary">Ro'yxatdan o'tish</button>
+                    <p class="switch-auth">Allaqachon ro'yxatdan o'tganmisiz? <a href="#" id="switchToLogin">Kirish</a></p>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
+
+

@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>B1 Store - Kirish</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!-- Auth Modal -->
+    <div class="auth-modal" id="authModal" style="display: flex;">
+        <div class="auth-background">
+        </div>
+        <div class="auth-content">
+            <div class="auth-header">
+                <div class="auth-logo-icon">🛍️</div>
+                <h1 class="auth-title">B1 Store</h1>
+                <p class="auth-subtitle">Xush kelibsiz!</p>
+            </div>
+
+            <!-- Auth Tabs -->
+            <div class="auth-tabs">
+                <button class="auth-tab active" data-tab="login">
+                    <span class="tab-icon">🔐</span>
+                    Kirish
+                </button>
+                <button class="auth-tab" data-tab="register">
+                    <span class="tab-icon">📝</span>
+                    Ro'yxatdan o'tish
+                </button>
+            </div>
+
+            <!-- Login Form -->
+            <form id="loginForm" class="auth-form active">
+                <div class="modern-input">
+                    <div class="input-wrapper">
+                        <input type="tel" id="loginPhone" placeholder=" " required>
+                        <label for="loginPhone">Telefon raqami</label>
+                    </div>
+                </div>
+                <div class="modern-input">
+                    <div class="input-wrapper">
+                        <input type="password" id="loginPassword" placeholder=" " required>
+                        <label for="loginPassword">Parol</label>
+                    </div>
+                </div>
+                <div class="forgot-password">
+                    <a href="#" id="forgotPasswordLink">Parolni unutdingizmi?</a>
+                </div>
+                <button type="submit" class="btn-modern">
+                    Kirish
+                    <span class="btn-arrow">→</span>
+                </button>
+            </form>
+
+            <!-- Register Form -->
+            <form id="registerForm" class="auth-form">
+                <div class="modern-input">
+                    <div class="input-wrapper">
+                        <input type="text" id="registerName" placeholder=" " required>
+                        <label for="registerName">Ism</label>
+                    </div>
+                </div>
+                <div class="modern-input">
+                    <div class="input-wrapper">
+                        <input type="tel" id="registerPhone" placeholder=" " required>
+                        <label for="registerPhone">Telefon raqami</label>
+                    </div>
+                </div>
+                <div class="modern-input">
+                    <div class="input-wrapper">
+                        <input type="password" id="registerPassword" placeholder=" " required minlength="4">
+                        <label for="registerPassword">Parol</label>
+                    </div>
+                </div>
+                <div class="modern-input">
+                    <div class="input-wrapper">
+                        <input type="password" id="registerConfirmPassword" placeholder=" " required minlength="4">
+                        <label for="registerConfirmPassword">Parolni tasdiqlash</label>
+                    </div>
+                </div>
+                <button type="submit" class="btn-modern">
+                    Ro'yxatdan o'tish
+                    <span class="btn-arrow">→</span>
+                </button>
+            </form>
+
+            <!-- Forgot Password Form -->
+            <form id="forgotPasswordForm" class="auth-form">
+                <div class="modern-input">
+                    <div class="input-wrapper">
+                        <input type="tel" id="forgotPhone" placeholder=" " required>
+                        <label for="forgotPhone">Telefon raqami</label>
+                    </div>
+                </div>
+                <div class="modern-input">
+                    <div class="input-wrapper">
+                        <input type="password" id="newPassword" placeholder=" " required minlength="4">
+                        <label for="newPassword">Yangi parol</label>
+                    </div>
+                </div>
+                <div class="modern-input">
+                    <div class="input-wrapper">
+                        <input type="password" id="confirmNewPassword" placeholder=" " required minlength="4">
+                        <label for="confirmNewPassword">Yangi parolni tasdiqlash</label>
+                    </div>
+                </div>
+                <button type="submit" class="btn-modern">
+                    Parolni yangilash
+                    <span class="btn-arrow">→</span>
+                </button>
+                <div class="auth-switch">
+                    <a href="#" id="backToLogin">← Kirish sahifasiga qaytish</a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>

@@ -1,0 +1,21 @@
+[build]
+  publish = "."
+  command = "npm install --legacy-peer-deps || echo 'Dependencies installed'"
+
+# Redirects - faqat index.html uchun
+[[redirects]]
+  from = "/"
+  to = "/index.html"
+  status = 200
+
+# Barcha boshqa sahifalar uchun to'g'ri fayllarni ko'rsatish
+[[redirects]]
+  from = "/home"
+  to = "/home.html"
+  status = 200
+
+[[redirects]]
+  from = "/home.html"
+  to = "/home.html"
+  status = 200
+

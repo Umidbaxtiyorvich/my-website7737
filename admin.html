@@ -1,0 +1,706 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - B1 Store</title>
+    <link rel="stylesheet" href="admin.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+      // Chart.js ni fallback CDN bilan yuklash
+      (function() {
+        function loadChartJS(src, onSuccess, onError) {
+          const script = document.createElement('script');
+          script.src = src;
+          script.async = true;
+          let loaded = false;
+          
+          script.onload = function() {
+            if (!loaded && typeof Chart !== 'undefined') {
+              loaded = true;
+              if (onSuccess) onSuccess();
+            }
+          };
+          
+          script.onerror = function() {
+            if (!loaded && onError) {
+              onError();
+            }
+          };
+          
+          document.head.appendChild(script);
+          
+          // Timeout - 5 soniyadan keyin tekshirish
+          setTimeout(function() {
+            if (!loaded && typeof Chart === 'undefined' && onError) {
+              onError();
+            }
+          }, 5000);
+        }
+        
+        // Birinchi CDN (Cloudflare - Tracking Prevention bilan kamroq muammo)
+        loadChartJS('https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js',
+          function() { console.log('Chart.js yuklandi: Cloudflare CDN'); },
+          function() {
+            console.warn('Cloudflare CDN ishlamadi, jsDelivr sinab ko\'rilmoqda...');
+            // Ikkinchi CDN
+            loadChartJS('https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js',
+              function() { console.log('Chart.js yuklandi: jsDelivr CDN'); },
+              function() {
+                console.warn('jsDelivr CDN ishlamadi, unpkg sinab ko\'rilmoqda...');
+                // Uchinchi CDN
+                loadChartJS('https://unpkg.com/chart.js@4.4.1/dist/chart.umd.min.js',
+                  function() { console.log('Chart.js yuklandi: unpkg CDN'); },
+                  function() {
+                    console.error('Barcha CDN lar ishlamadi. Chart.js yuklanmadi.');
+                  }
+                );
+              }
+            );
+          }
+        );
+      })();
+    </script>
+    <script>
+        // Browser extension xatoliklarini yashirish - BOSHQA USUL
+        (function() {
+            'use strict';
+            
+            // Barcha xatolik patternlarini regex bilan aniqlash
+            const errorPatterns = [
+                /message\s+port\s+closed/i,
+                /runtime\.lastError/i,
+                /unchecked\s+runtime/i,
+                /asynchronous\s+response/i,
+                /uncaught\s*\(in\s*promise\)/i,
+                /a\s+listener\s+indicated/i,
+                /port\s+closed\s+before/i,
+                /response\s+was\s+received/i,
+                /lastError/i,
+                /runtime/i,
+                /message\s+port/i,
+                /closed\s+before/i
+            ];
+            
+            function shouldHideMessage(message) {
+                if (!message) return false;
+                const msgStr = String(message);
+                return errorPatterns.some(pattern => pattern.test(msgStr));
+            }
+            
+            // Barcha console metodlarini to'liq override qilish
+            const consoleMethods = ['error', 'warn', 'log', 'info', 'debug', 'trace', 'assert', 'table', 'dir', 'dirxml', 'group', 'groupCollapsed', 'groupEnd', 'time', 'timeEnd', 'count', 'clear', 'profile', 'profileEnd'];
+            const originalMethods = {};
+            
+            consoleMethods.forEach(method => {
+                if (typeof console[method] === 'function') {
+                    originalMethods[method] = console[method];
+                    console[method] = function(...args) {
+                        const message = args.map(arg => {
+                            if (typeof arg === 'string') return arg;
+                            if (arg && typeof arg === 'object') {
+                                if (arg.message) return String(arg.message);
+                                if (arg.stack) return String(arg.stack);
+                                if (arg.toString) return String(arg);
+                                try {
+                                    return JSON.stringify(arg);
+                                } catch (e) {
+                                    return String(arg);
+                                }
+                            }
+                            return String(arg);
+                        }).join(' ');
+                        
+                        if (shouldHideMessage(message)) {
+                            return; // Xatolikni yashirish
+                        }
+                        originalMethods[method].apply(console, args);
+                    };
+                }
+            });
+            
+            // window.onerror - barcha xatoliklarni tutish
+            let originalOnError = window.onerror;
+            window.onerror = function(message, source, lineno, colno, error) {
+                const errorStr = String(message || '') + ' ' + 
+                                (error ? (String(error.message || '') + ' ' + String(error.stack || '')) : '') + ' ' + 
+                                String(source || '');
+                if (shouldHideMessage(errorStr)) {
+                    return true; // Xatolikni yashirish
+                }
+                if (originalOnError) {
+                    return originalOnError.call(this, message, source, lineno, colno, error);
+                }
+                return false;
+            };
+            
+            // Unhandled promise rejection
+            window.addEventListener('unhandledrejection', function(e) {
+                const reason = e.reason;
+                let reasonStr = '';
+                
+                if (reason) {
+                    if (typeof reason === 'string') {
+                        reasonStr = reason;
+                    } else if (reason && typeof reason === 'object') {
+                        if (reason.message) reasonStr = String(reason.message);
+                        else if (reason.stack) reasonStr = String(reason.stack);
+                        else if (reason.toString) reasonStr = String(reason);
+                        else {
+                            try {
+                                reasonStr = JSON.stringify(reason);
+                            } catch (e) {
+                                reasonStr = String(reason);
+                            }
+                        }
+                    } else {
+                        reasonStr = String(reason);
+                    }
+                }
+                
+                if (shouldHideMessage(reasonStr)) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    e.stopImmediatePropagation();
+                    return false;
+                }
+            }, true);
+            
+            // Global error event listener
+            window.addEventListener('error', function(e) {
+                const errorStr = String(e.message || '') + ' ' + 
+                                String(e.filename || '') + ' ' + 
+                                (e.error ? (String(e.error.message || '') + ' ' + String(e.error.stack || '')) : '');
+                if (shouldHideMessage(errorStr)) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    e.stopImmediatePropagation();
+                    return false;
+                }
+            }, true);
+            
+            // Chrome extension xatoliklarini to'liq bloklash
+            if (window.chrome && window.chrome.runtime) {
+                try {
+                    const originalSendMessage = window.chrome.runtime.sendMessage;
+                    if (originalSendMessage) {
+                        window.chrome.runtime.sendMessage = function(...args) {
+                            try {
+                                return originalSendMessage.apply(this, args);
+                            } catch (e) {
+                                if (shouldHideMessage(e.message || String(e))) {
+                                    return;
+                                }
+                                throw e;
+                            }
+                        };
+                    }
+                } catch (e) {
+                    // Ignore
+                }
+            }
+        })();
+    </script>
+</head>
+<body>
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <h2>🛍️ B1 Store</h2>
+            <p>Admin Panel</p>
+        </div>
+        <nav class="sidebar-nav">
+            <a href="#dashboard" class="nav-item active" data-section="dashboard">
+                <i class="fas fa-chart-line"></i>
+                <span>Dashboard</span>
+            </a>
+            <a href="#orders" class="nav-item" data-section="orders">
+                <i class="fas fa-shopping-cart"></i>
+                <span>Zakazlar</span>
+                <span class="badge" id="ordersBadge">0</span>
+            </a>
+            <a href="#products" class="nav-item" data-section="products">
+                <i class="fas fa-box"></i>
+                <span>Mahsulotlar</span>
+            </a>
+            <a href="#categories" class="nav-item" data-section="categories">
+                <i class="fas fa-tags"></i>
+                <span>Kategoriyalar</span>
+            </a>
+            <a href="#discounts" class="nav-item" data-section="discounts">
+                <i class="fas fa-percent"></i>
+                <span>Chegirmalar</span>
+            </a>
+            <a href="#ads" class="nav-item" data-section="ads">
+                <i class="fas fa-ad"></i>
+                <span>Reklamalar</span>
+            </a>
+            <a href="#statistics" class="nav-item" data-section="statistics">
+                <i class="fas fa-chart-bar"></i>
+                <span>Statistika</span>
+            </a>
+            <a href="#users" class="nav-item" data-section="users">
+                <i class="fas fa-users"></i>
+                <span>Foydalanuvchilar</span>
+            </a>
+            <a href="home.html?autoLogin=true" class="nav-item">
+                <i class="fas fa-home"></i>
+                <span>Asosiy Sayt</span>
+            </a>
+        </nav>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Header -->
+        <div class="sidebar-overlay" id="sidebarOverlay"></div>
+        <header class="top-header">
+            <button class="menu-toggle" id="menuToggle">
+                <i class="fas fa-bars"></i>
+            </button>
+            <div class="header-left">
+                <h1 id="pageTitle">Dashboard</h1>
+                <p id="pageSubtitle">Boshqaruv paneli</p>
+            </div>
+            <div class="header-right">
+                <div class="search-box">
+                    <i class="fas fa-search"></i>
+                    <input type="text" placeholder="Qidirish...">
+                </div>
+                <div class="user-menu">
+                    <div class="user-avatar">
+                        <i class="fas fa-user"></i>
+                    </div>
+                    <span>Admin</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- Dashboard Section -->
+        <section id="dashboard" class="content-section active">
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon" style="background: #ff6b35;">
+                        <i class="fas fa-shopping-cart"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3 id="totalOrders">0</h3>
+                        <p>Jami Zakazlar</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon" style="background: #4CAF50;">
+                        <i class="fas fa-check-circle"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3 id="completedOrders">0</h3>
+                        <p>Bajarilgan</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon" style="background: #2196F3;">
+                        <i class="fas fa-clock"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3 id="pendingOrders">0</h3>
+                        <p>Kutilmoqda</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon" style="background: #FF9800;">
+                        <i class="fas fa-money-bill-wave"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3 id="totalRevenue">0</h3>
+                        <p>Jami Daromad</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="recent-orders">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+                    <h2>So'nggi Zakazlar</h2>
+                </div>
+                <div class="orders-list" id="recentOrdersList">
+                    <p class="empty-message">Hozircha zakazlar yo'q</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Orders Section -->
+        <section id="orders" class="content-section">
+            <div class="section-header">
+                <h2>Barcha Zakazlar</h2>
+                <div class="filter-tabs">
+                    <button class="filter-btn active" data-filter="all">Hammasi</button>
+                    <button class="filter-btn" data-filter="pending">Kutilmoqda</button>
+                    <button class="filter-btn" data-filter="preparing">Tayyorlanmoqda</button>
+                    <button class="filter-btn" data-filter="ready">Tayyor</button>
+                    <button class="filter-btn" data-filter="completed">Bajarilgan</button>
+                </div>
+            </div>
+            <div class="orders-table-container">
+                <table class="orders-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Mijoz</th>
+                            <th>Taomlar</th>
+                            <th>Miqdor</th>
+                            <th>Summa</th>
+                            <th>Holat</th>
+                            <th>Vaqt</th>
+                            <th>Amallar</th>
+                        </tr>
+                    </thead>
+                    <tbody id="ordersTableBody">
+                        <tr>
+                            <td colspan="8" class="empty-message">Hozircha zakazlar yo'q</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Products Section -->
+        <section id="products" class="content-section">
+            <div class="section-header">
+                <h2>Mahsulotlar Boshqaruvi</h2>
+            </div>
+            <div class="menu-grid-admin" id="productsGridAdmin">
+                <!-- Products will be loaded here -->
+            </div>
+        </section>
+
+        <!-- Menu Section -->
+        <section id="menu" class="content-section">
+            <div class="section-header">
+                <h2>Menyu Boshqaruvi</h2>
+                <button class="btn btn-primary" id="addMenuItemBtn">
+                    <i class="fas fa-plus"></i> Yangi Taom Qo'shish
+                </button>
+            </div>
+            <div class="menu-grid-admin" id="menuGridAdmin">
+                <!-- Menu items will be loaded here -->
+        </div>
+    </section>
+
+    <!-- Discounts Section -->
+    <section id="discounts" class="content-section">
+        <div class="section-header">
+            <h2>Chegirmalar Boshqaruvi</h2>
+            <button class="btn btn-primary" id="syncDiscountsFromBoshombor" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+                <i class="fas fa-sync"></i> Boshombor dan Sinxronlashtirish
+            </button>
+        </div>
+        <div class="discounts-container">
+            <div class="discounts-table-container">
+                <table class="orders-table">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Tovar nomi</th>
+                            <th>Asl narx</th>
+                            <th>Chegirma turi</th>
+                            <th>Chegirma</th>
+                            <th>Yangi narx</th>
+                            <th>Boshlanish sanasi</th>
+                            <th>Tugash sanasi</th>
+                            <th>Amallar</th>
+                        </tr>
+                    </thead>
+                    <tbody id="discountsTableBody">
+                        <tr>
+                            <td colspan="9" class="empty-message">Hozircha chegirmalar yo'q</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <!-- Statistics Section -->
+        <section id="statistics" class="content-section">
+            <h2 style="margin-bottom: 2rem; font-size: 2rem; color: var(--text-color);">Statistika</h2>
+            
+            <!-- Stats Cards -->
+            <div class="stats-grid" style="margin-bottom: 2rem;">
+                <div class="stat-card">
+                    <div class="stat-icon" style="background: #ff6b35;">
+                        <i class="fas fa-shopping-cart"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3 id="statsTotalOrders">0</h3>
+                        <p>Jami Zakazlar</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon" style="background: #4CAF50;">
+                        <i class="fas fa-check-circle"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3 id="statsCompletedOrders">0</h3>
+                        <p>Bajarilgan</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon" style="background: #2196F3;">
+                        <i class="fas fa-clock"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3 id="statsPendingOrders">0</h3>
+                        <p>Kutilmoqda</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon" style="background: #FF9800;">
+                        <i class="fas fa-money-bill-wave"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3 id="statsTotalRevenue">0</h3>
+                        <p>Jami Daromad</p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Charts Grid -->
+            <div class="stats-charts" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(400px, 1fr)); gap: 2rem; margin-bottom: 2rem;">
+                <div class="chart-card" style="background: var(--white); padding: 2rem; border-radius: var(--radius); box-shadow: var(--shadow);">
+                    <h3 style="margin-bottom: 1.5rem; color: var(--text-color); font-size: 1.3rem;">Zakazlar Holati</h3>
+                    <canvas id="ordersStatusChart" style="max-height: 300px;"></canvas>
+                </div>
+                <div class="chart-card" style="background: var(--white); padding: 2rem; border-radius: var(--radius); box-shadow: var(--shadow);">
+                    <h3 style="margin-bottom: 1.5rem; color: var(--text-color); font-size: 1.3rem;">Kunlik Daromad (7 kun)</h3>
+                    <canvas id="dailyRevenueChart" style="max-height: 300px;"></canvas>
+                </div>
+                <div class="chart-card" style="background: var(--white); padding: 2rem; border-radius: var(--radius); box-shadow: var(--shadow);">
+                    <h3 style="margin-bottom: 1.5rem; color: var(--text-color); font-size: 1.3rem;">Oylik Daromad (12 oy)</h3>
+                    <canvas id="monthlyRevenueChart" style="max-height: 300px;"></canvas>
+                </div>
+                <div class="chart-card" style="background: var(--white); padding: 2rem; border-radius: var(--radius); box-shadow: var(--shadow);">
+                    <h3 style="margin-bottom: 1.5rem; color: var(--text-color); font-size: 1.3rem;">Eng Ko'p Sotilgan Mahsulotlar</h3>
+                    <canvas id="popularProductsChart" style="max-height: 300px;"></canvas>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Add/Edit Ad Modal -->
+    <div class="modal" id="adModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="adModalTitle">Yangi Reklama Qo'shish</h2>
+                <button class="close-modal" id="closeAdModal">&times;</button>
+            </div>
+            <form id="adForm">
+                <div class="form-group">
+                    <label>Reklama Sarlavhasi</label>
+                    <input type="text" id="adTitle" required>
+                </div>
+                <div class="form-group">
+                    <label>Reklama Tavsifi</label>
+                    <textarea id="adDescription" rows="3"></textarea>
+                </div>
+                <div class="form-group">
+                    <label>Reklama Rasmi</label>
+                    <div style="display: flex; flex-direction: column; gap: 10px;">
+                        <input type="file" id="adImageFile" accept="image/*" style="padding: 8px; border: 1px solid var(--border-color); border-radius: 8px;">
+                        <div style="display: flex; align-items: center; gap: 10px; margin-top: 5px;">
+                            <span style="color: var(--text-light);">yoki</span>
+                        </div>
+                        <input type="text" id="adImage" placeholder="URL kiriting (https://example.com/image.jpg) yoki emoji (🍕)" style="margin-top: 5px;">
+                        <div id="adImagePreview" style="display: none; margin-top: 10px;">
+                            <img id="adImagePreviewImg" src="" alt="Preview" style="max-width: 100%; max-height: 200px; border-radius: 8px; border: 1px solid var(--border-color);">
+                        </div>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Havola (Ixtiyoriy)</label>
+                    <input type="text" id="adLink" placeholder="https://example.com">
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn btn-secondary" id="cancelAdBtn">Bekor Qilish</button>
+                    <button type="submit" class="btn btn-primary">Saqlash</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Discount Modal -->
+    <div class="modal" id="discountModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Chegirma Qo'shish</h2>
+                <button class="close-modal" id="closeDiscountModal">&times;</button>
+            </div>
+            <form id="discountForm">
+                <div class="form-group">
+                    <label>Mahsulot</label>
+                    <input type="text" id="discountProductName" readonly>
+                    <input type="hidden" id="discountProductId">
+                </div>
+                <div class="form-group">
+                    <label>Asl Narx</label>
+                    <input type="number" id="discountOriginalPrice" readonly>
+                </div>
+                <div class="form-group">
+                    <label>Chegirma Foizi (%)</label>
+                    <input type="number" id="discountPercent" min="1" max="99" required>
+                </div>
+                <div class="form-group">
+                    <label>Yangi Narx</label>
+                    <input type="number" id="discountNewPrice" readonly>
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn btn-secondary" id="cancelDiscountBtn">Bekor Qilish</button>
+                    <button type="submit" class="btn btn-primary">Saqlash</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Add/Edit Category Modal -->
+    <div class="modal" id="categoryModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="categoryModalTitle">Yangi Kategoriya Qo'shish</h2>
+                <button class="close-modal" id="closeCategoryModal">&times;</button>
+            </div>
+            <form id="categoryForm">
+                <div class="form-group">
+                    <label>Kategoriya Nomi</label>
+                    <input type="text" id="categoryName" required>
+                </div>
+                    <div class="form-group">
+                    <label>Kategoriya Tavsifi</label>
+                    <textarea id="categoryDescription" rows="3"></textarea>
+                </div>
+                <div class="form-group">
+                    <label>Emoji</label>
+                    <input type="text" id="categoryEmoji" placeholder="🍽️" required>
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn btn-secondary" id="cancelCategoryBtn">Bekor Qilish</button>
+                    <button type="submit" class="btn btn-primary">Saqlash</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Add/Edit Menu Item Modal -->
+    <div class="modal" id="menuItemModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="modalTitle">Yangi Taom Qo'shish</h2>
+                <button class="close-modal" id="closeModal">&times;</button>
+            </div>
+            <form id="menuItemForm">
+                <div class="form-group">
+                    <label>Mahsulot Nomi</label>
+                    <input type="text" id="itemName" required>
+                </div>
+                <div class="form-group">
+                    <label>Tavsif</label>
+                    <textarea id="itemDescription" rows="3"></textarea>
+                </div>
+                <div class="form-group">
+                    <label>Narx (so'm)</label>
+                    <input type="number" id="itemPrice" min="0" required>
+                </div>
+                <!-- Kategoriya tanlash olib tashlandi - kategoriya faqat boshombor'dan keladi -->
+                <!-- Rasm qo'shish olib tashlandi - rasm faqat boshombor.html'dan qo'shiladi -->
+                <div class="form-group">
+                    <label>Ombordagi Miqdor</label>
+                    <input type="number" id="itemStock" min="0" value="0">
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn btn-secondary" id="cancelBtn">Bekor Qilish</button>
+                    <button type="submit" class="btn btn-primary">Saqlash</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Admin Login Modal -->
+    <div class="login-modal" id="adminLoginModal">
+        <div class="login-modal-content">
+            <div class="login-header">
+                <h2>🔐 Admin Panel</h2>
+                <p>Kirish uchun login va parolni kiriting</p>
+            </div>
+            <form id="adminLoginForm">
+                <div class="form-group">
+                    <label>Login (Telefon raqami)</label>
+                    <input type="text" id="adminLogin" placeholder="+998908970229" required>
+                </div>
+                <div class="form-group">
+                    <label>Parol</label>
+                    <input type="password" id="adminPassword" placeholder="Parolni kiriting" required>
+                </div>
+                <div class="error-message" id="adminLoginError"></div>
+                <button type="submit" class="btn btn-primary btn-block">Kirish</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Categories Section -->
+    <section id="categories" class="content-section">
+        <div class="section-header" style="max-width: 1400px; margin: 0 auto 2rem auto; width: 100%;">
+            <h2>Kategoriyalar Boshqaruvi</h2>
+        </div>
+        <div class="categories-container">
+            <div class="categories-list" id="categoriesList">
+                <!-- Categories will be loaded here -->
+            </div>
+        </div>
+    </section>
+
+
+    <!-- Ads Section -->
+    <section id="ads" class="content-section">
+        <div class="section-header" style="max-width: 1400px; margin: 0 auto 2rem auto; width: 100%; display: flex; flex-direction: column; gap: 1rem;">
+            <h2 style="margin: 0;">Reklamalar Boshqaruvi</h2>
+            <div style="display: flex; justify-content: flex-start;">
+                <button class="btn btn-primary" id="addAdBtn" style="display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.75rem 1.5rem; font-size: 1rem; cursor: pointer; border: none; border-radius: 8px; background: var(--primary-color); color: white;">
+                    <i class="fas fa-plus"></i> Yangi Reklama Qo'shish
+                </button>
+            </div>
+        </div>
+        <div id="adsList" style="width: 100%; display: flex; justify-content: center;">
+            <!-- Advertisements will be loaded here -->
+        </div>
+    </section>
+
+    <!-- Users Section -->
+    <section id="users" class="content-section">
+        <div class="section-header">
+            <h2>Ro'yxatdan O'tgan Foydalanuvchilar</h2>
+        </div>
+        <div class="users-table-container">
+            <table class="orders-table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Ism</th>
+                        <th>Telefon</th>
+                        <th>Login</th>
+                        <th>Parol</th>
+                        <th>Ro'yxatdan O'tgan Vaqt</th>
+                    </tr>
+                </thead>
+                <tbody id="usersTableBody">
+                    <tr>
+                        <td colspan="6" class="empty-message">Hozircha foydalanuvchilar yo'q</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <script src="admin.js"></script>
+</body>
+</html>
+

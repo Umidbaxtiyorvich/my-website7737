@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aloqa - B1 Store</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!-- Top Bar -->
+    <div class="top-bar">
+        <div class="container">
+            <div class="top-bar-content">
+                <div class="top-bar-left">
+                    <span>📞 +998 90 123 45 67</span>
+                    <span>✉️ info@b1store.uz</span>
+                </div>
+                <div class="top-bar-right">
+                    <a href="orders.html">Mening Buyurtmalarim</a>
+                    <span class="divider">|</span>
+                    <a href="contact.html">Yordam</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Header -->
+    <header class="header">
+        <nav class="navbar">
+            <div class="container">
+                <div class="nav-wrapper">
+                    <div class="logo">
+                        <a href="home.html">
+                            <h1>🛍️ B1 Store</h1>
+                        </a>
+                    </div>
+                    
+                    <!-- Search Bar -->
+                    <div class="search-container">
+                        <input type="text" class="search-input" id="searchInput" placeholder="Mahsulotlarni qidirish...">
+                        <button class="search-btn" id="searchBtn">
+                            <span>🔍</span>
+                        </button>
+                    </div>
+
+                    <ul class="nav-menu" id="navMenu">
+                        <li><a href="home.html" class="nav-link">Bosh sahifa</a></li>
+                        <li><a href="products.html" class="nav-link">Mahsulotlar</a></li>
+                        <li><a href="categories.html" class="nav-link">Kategoriyalar</a></li>
+                        <li><a href="about.html" class="nav-link">Biz haqimizda</a></li>
+                        <li><a href="contact.html" class="nav-link active">Aloqa</a></li>
+                        <li><a href="#cart" class="nav-link cart-link">
+                            <span class="cart-icon">🛒</span>
+                            Savat <span class="cart-count" id="cartCount">0</span>
+                        </a></li>
+                        <li class="user-info-nav" id="userInfoNav" style="display: none;">
+                            <span class="user-info"></span>
+                            <button class="btn-logout" onclick="logout()">
+                                <span class="logout-icon">🚪</span>
+                                <span>Chiqish</span>
+                            </button>
+                        </li>
+                    </ul>
+                    <div class="hamburger" id="hamburger">
+                        <span></span>
+                        <span></span>
+                        <span></span>
+                    </div>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <!-- Main Content -->
+    <main style="padding-top: 140px;">
+        <!-- Contact Section -->
+        <section id="contact" class="contact-section">
+            <div class="container">
+                <h2 class="section-title">Biz bilan Bog'laning</h2>
+                <p class="section-subtitle" style="text-align: center; color: var(--text-light); margin-bottom: 3rem;">
+                    Savollaringiz yoki takliflaringiz bo'lsa, bizga yozing
+                </p>
+                <div class="contact-content" style="display: grid; grid-template-columns: 1fr 1fr; gap: 3rem; margin-top: 3rem;">
+                    <div class="contact-info">
+                        <div class="contact-item" style="display: flex; align-items: flex-start; gap: 1.5rem; padding: 2rem; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border-radius: 15px; color: white; margin-bottom: 1.5rem;">
+                            <span class="contact-icon" style="font-size: 3rem;">📍</span>
+                            <div>
+                                <h3 style="margin: 0 0 0.5rem 0; font-size: 1.5rem;">Manzil</h3>
+                                <p style="margin: 0; opacity: 0.9; font-size: 1.1rem;">Toshkent shahar, Chilonzor tumani</p>
+                            </div>
+                        </div>
+                        <div class="contact-item" style="display: flex; align-items: flex-start; gap: 1.5rem; padding: 2rem; background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); border-radius: 15px; color: white; margin-bottom: 1.5rem;">
+                            <span class="contact-icon" style="font-size: 3rem;">📞</span>
+                            <div>
+                                <h3 style="margin: 0 0 0.5rem 0; font-size: 1.5rem;">Telefon</h3>
+                                <p style="margin: 0; opacity: 0.9; font-size: 1.1rem;">+998 90 123 45 67</p>
+                            </div>
+                        </div>
+                        <div class="contact-item" style="display: flex; align-items: flex-start; gap: 1.5rem; padding: 2rem; background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%); border-radius: 15px; color: white;">
+                            <span class="contact-icon" style="font-size: 3rem;">✉️</span>
+                            <div>
+                                <h3 style="margin: 0 0 0.5rem 0; font-size: 1.5rem;">Email</h3>
+                                <p style="margin: 0; opacity: 0.9; font-size: 1.1rem;">info@b1store.uz</p>
+                            </div>
+                        </div>
+                    </div>
+                    <form class="contact-form" id="contactForm" style="padding: 2rem; background: #f8f9fa; border-radius: 15px;">
+                        <input type="text" placeholder="Ismingiz" required style="width: 100%; padding: 1rem; margin-bottom: 1rem; border: 2px solid #e9ecef; border-radius: 10px; font-size: 1rem;">
+                        <input type="email" placeholder="Email" required style="width: 100%; padding: 1rem; margin-bottom: 1rem; border: 2px solid #e9ecef; border-radius: 10px; font-size: 1rem;">
+                        <input type="tel" placeholder="Telefon" required style="width: 100%; padding: 1rem; margin-bottom: 1rem; border: 2px solid #e9ecef; border-radius: 10px; font-size: 1rem;">
+                        <textarea placeholder="Xabar" rows="5" required style="width: 100%; padding: 1rem; margin-bottom: 1rem; border: 2px solid #e9ecef; border-radius: 10px; font-size: 1rem; resize: vertical;"></textarea>
+                        <button type="submit" class="btn btn-primary" style="width: 100%; padding: 1rem; font-size: 1.1rem;">Yuborish</button>
+                    </form>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Cart Modal -->
+    <div class="cart-modal" id="cartModal">
+        <div class="cart-content">
+            <div class="cart-header">
+                <h2>Savat</h2>
+                <button class="close-cart" id="closeCart">&times;</button>
+            </div>
+            <div class="cart-items" id="cartItems">
+                <p class="empty-cart">Savat bo'sh</p>
+            </div>
+            <div class="cart-footer">
+                <div class="cart-total">
+                    <strong>Jami: <span id="cartTotal">0</span> so'm</strong>
+                </div>
+                <button class="btn btn-primary" id="checkoutBtn">Buyurtma Berish</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Auth Modal -->
+    <div class="auth-modal" id="authModal">
+        <div class="auth-modal-content">
+            <div class="auth-tabs">
+                <button class="auth-tab active" data-tab="login">Kirish</button>
+                <button class="auth-tab" data-tab="register">Ro'yxatdan o'tish</button>
+            </div>
+            <div class="auth-forms">
+                <form id="loginForm" class="auth-form active">
+                    <input type="text" id="loginPhone" placeholder="Telefon raqami" required>
+                    <input type="password" id="loginPassword" placeholder="Parol" required>
+                    <button type="submit" class="btn btn-primary">Kirish</button>
+                    <p class="switch-auth">Ro'yxatdan o'tmadingizmi? <a href="#" id="switchToRegister">Ro'yxatdan o'ting</a></p>
+                </form>
+                <form id="registerForm" class="auth-form">
+                    <input type="text" id="registerName" placeholder="Ismingiz" required>
+                    <input type="text" id="registerPhone" placeholder="Telefon raqami" required>
+                    <input type="password" id="registerPassword" placeholder="Parol" required>
+                    <input type="password" id="registerConfirmPassword" placeholder="Parolni tasdiqlang" required>
+                    <button type="submit" class="btn btn-primary">Ro'yxatdan o'tish</button>
+                    <p class="switch-auth">Allaqachon ro'yxatdan o'tganmisiz? <a href="#" id="switchToLogin">Kirish</a></p>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
+
+
